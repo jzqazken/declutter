@@ -105,22 +105,26 @@ def run(path, passes, strength, offset, seed):
         gr.Warning("Please upload an image first")
         return
     passes, offset, seed = int(passes), int(offset or 0), int(seed or 0)
-    base = re.sub(r"_declutter_\d+x[\d.]+$", "", os.path.splitext(os.path.basename(path))[0])
+    stem = os.path.splitext(os.path.basename(path))[0]
+    base = re.sub(r"(_declutter_\d+x[\d.]+|_original)$", "", stem)
     img0 = prep(Image.open(path))
     start_label = "Original" if offset == 0 else f"Round {offset}"
 
+    # Images are passed on as files, so every download button offers the same names:
+    # <name>_original.png, <name>_declutter_<round>x<strength>.png
+    start_path = os.path.join(TMP, f"{base}_original.png" if offset == 0 else f"{stem}.png")
+    img0.save(start_path)
+
     # outputs: result, gallery, download, continue, latest, done, status, picker, files, running
-    yield (None, [(img0, start_label)], gr.DownloadButton(value=None, interactive=False),
+    yield (None, [(start_path, start_label)], gr.DownloadButton(value=None, interactive=False),
            gr.Button(interactive=False), None, offset, status_html("Preparing…", 0, passes, True),
            gr.Radio(choices=[], value=None, visible=False), {}, True)
     prompt = caption(img0, "florence")
     yield (gr.update(), gr.update(), gr.update(), gr.update(), None, offset,
            status_html(f"Running round 1 of {passes}…", 0, passes, True), gr.update(), gr.update(), True)
 
-    start_path = os.path.join(TMP, f"{base}_start_{offset}.png")
-    img0.save(start_path)
     files = {start_label: start_path}
-    gallery = [(img0, start_label)]
+    gallery = [(start_path, start_label)]
     cur = np.asarray(img0, dtype=np.float32)   # kept in float so small changes are not rounded away
 
     for p in range(1, passes + 1):
@@ -130,13 +134,13 @@ def run(path, passes, strength, offset, seed):
         path_k = os.path.join(TMP, f"{base}_declutter_{k}x{strength:g}.png")
         out.save(path_k)
         files = {**files, f"Round {k}": path_k}
-        gallery.append((out, f"Round {k}"))
+        gallery.append((path_k, f"Round {k}"))
         finished = p == passes
         if finished:
             msg = status_html(f"Done · {k} round{'s' if k > 1 else ''} in total", p, passes)
         else:
             msg = status_html(f"Running round {p + 1} of {passes}…", p, passes, True)
-        yield (out, list(gallery), gr.DownloadButton(value=path_k, interactive=finished),
+        yield (path_k, list(gallery), gr.DownloadButton(value=path_k, interactive=finished),
                gr.Button(interactive=finished), path_k, k, msg,
                gr.Radio(choices=list(files), value=f"Round {k}", visible=True), files, not finished)
 

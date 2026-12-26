@@ -16,12 +16,29 @@
     return /\d+$/.test(caps[idx]) && last ? `${caps[idx]} / ${last[0]}` : caps[idx];
   };
 
+  // File name for the viewer's Download button, taken from the image URL.
+  const fileName = () => {
+    const stem = decodeURIComponent(new URL(imgs[idx], location.href).pathname.split("/").pop())
+      .replace(/\.[^.]+$/, "");
+    const named = /(_declutter_\d+x[\d.]+|_original)$/.test(stem);
+    return (stem || "image") + (caps[idx] === "Original" && !named ? "_original" : "") + ".png";
+  };
+
+  // The server's own file name would override the link's `download` name, so save from a blob.
+  const save = async () => {
+    const name = fileName();
+    const url = URL.createObjectURL(await (await fetch(imgs[idx])).blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+
   const show = () => {
     box.querySelector("img").src = imgs[idx];
     box.querySelector(".lb-cap").textContent = caption();
-    const a = box.querySelector(".lb-dl");
-    a.href = imgs[idx];
-    a.download = (caps[idx] || "image").replace(/\s+/g, "") + ".png";
+    box.querySelector(".lb-dl").href = imgs[idx];
   };
 
   const close = () => { if (box) { box.remove(); box = null; } };
@@ -48,7 +65,7 @@
       return e.clientX >= x0 && e.clientX <= x0 + w && e.clientY >= y0 && e.clientY <= y0 + h;
     };
     box.addEventListener("click", e => {
-      if (e.target.closest(".lb-dl")) return;
+      if (e.target.closest(".lb-dl")) { e.preventDefault(); save(); return; }
       if (e.target.tagName === "IMG" && onPicture(e)) return;
       close();
     });
