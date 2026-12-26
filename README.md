@@ -4,6 +4,16 @@ Tidies up the fine clutter in AI-generated images while keeping faces and text i
 
 Most "remove the AI look" tools add detail: grain, pores, texture. Declutter goes the other way. It takes an image that is already finished, such as a cover or a thumbnail, and gently calms the busy, over-detailed parts, without restyling it or redrawing its content.
 
+## Quick start (no terminal)
+
+1. Install [Python 3](https://www.python.org/downloads/) if you don't have it.
+2. Download the latest release from the [Releases](https://github.com/jzqazken/declutter/releases) page (**Source code (zip)**) and unzip it.
+3. Double-click **Start Declutter.command** on a Mac, or **Start Declutter (Windows).bat** on Windows.
+
+The first start installs everything and downloads the models, which takes a while. After that it starts in under a minute, and the page opens in your browser.
+
+On a Mac, if it says the file can't be opened because it is from an unidentified developer, right-click it, choose **Open**, then **Open** again. This is needed only once.
+
 ## How it works
 
 Each round:
@@ -17,12 +27,13 @@ Several rounds are applied one after another, so the change is gradual and you c
 
 - Python 3.10+
 - An Apple Silicon Mac (MPS) or an NVIDIA GPU. CPU works but is very slow.
+  On Windows, `pip install torch` installs the CPU-only build; for an NVIDIA GPU, install PyTorch with the command from [pytorch.org](https://pytorch.org/get-started/locally/) first.
 - About 8 GB of free disk space. The models are downloaded automatically on first run:
   - [`stabilityai/stable-diffusion-xl-base-1.0`](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)
   - [`madebyollin/sdxl-vae-fp16-fix`](https://huggingface.co/madebyollin/sdxl-vae-fp16-fix)
   - [`florence-community/Florence-2-base-ft`](https://huggingface.co/florence-community/Florence-2-base-ft) for automatic captions (falls back to BLIP if your `transformers` is too old)
 
-## Install
+## Install from the terminal
 
 ```bash
 git clone https://github.com/jzqazken/declutter.git
