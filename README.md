@@ -1,0 +1,59 @@
+# Declutter
+
+Tidies up the fine clutter in AI-generated images while keeping faces and text intact.
+
+Most "remove the AI look" tools add detail: grain, pores, texture. Declutter goes the other way. It takes an image that is already finished, such as a cover or a thumbnail, and gently calms the busy, over-detailed parts, without restyling it or redrawing its content.
+
+## How it works
+
+Each round:
+
+1. A small amount of noise is added and Stable Diffusion XL lightly redraws the image. A light redraw cleans up the finest layer of detail, but it occasionally invents things, such as a closed eye or a changed letter.
+2. A per-image threshold compares the redraw with the round's input. Where the redraw changed little (the 60% of the image it changed least) it is kept; where it changed most (the top 15%) the previous round is kept; in between the two are blended. This is what protects faces and text.
+
+Several rounds are applied one after another, so the change is gradual and you can stop at any round.
+
+## Requirements
+
+- Python 3.10+
+- An Apple Silicon Mac (MPS) or an NVIDIA GPU. CPU works but is very slow.
+- About 8 GB of free disk space. The models are downloaded automatically on first run:
+  - [`stabilityai/stable-diffusion-xl-base-1.0`](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)
+  - [`madebyollin/sdxl-vae-fp16-fix`](https://huggingface.co/madebyollin/sdxl-vae-fp16-fix)
+  - [`florence-community/Florence-2-base-ft`](https://huggingface.co/florence-community/Florence-2-base-ft) for automatic captions (falls back to BLIP if your `transformers` is too old)
+
+## Install
+
+```bash
+git clone https://github.com/jzqazken/declutter.git
+cd declutter
+pip install -r requirements.txt
+```
+
+## Run
+
+```bash
+python app.py
+```
+
+A page opens at `http://127.0.0.1:7860`. Everything runs locally on your machine.
+
+1. Drop an image into **Original**.
+2. Choose **Rounds** and **Strength per round**, then press **Start**.
+3. Each finished round appears right away. Use the buttons under **Result** (or the left / right arrow keys) to switch between the original and any round.
+4. Click any image to view it full screen; left / right arrows switch images there too.
+5. **Download result** saves the selected round. **Continue from result** feeds it back in for more rounds.
+
+### Settings
+
+| Setting | Effect |
+|---|---|
+| Rounds | How many rounds to run. Default 5. |
+| Strength per round | How much noise each round adds. Higher changes more per round. Default 0.08. |
+| Seed | The same seed gives the same result. Change it to get a different variation. |
+
+Images are processed with the long side at 1024 px, the resolution SDXL works best at.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The models are covered by their own licenses.

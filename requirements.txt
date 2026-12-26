@@ -1,0 +1,8 @@
+torch
+diffusers
+transformers
+accelerate
+safetensors
+gradio>=4
+numpy
+pillow
