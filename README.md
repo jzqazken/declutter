@@ -23,6 +23,8 @@ Each round:
 
 Several rounds are applied one after another, so the change is gradual and you can stop at any round.
 
+Any finished image can then be sharpened with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), which also enlarges it back to the size of your original.
+
 ## Requirements
 
 - Python 3.10+
@@ -32,6 +34,7 @@ Several rounds are applied one after another, so the change is gradual and you c
   - [`stabilityai/stable-diffusion-xl-base-1.0`](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)
   - [`madebyollin/sdxl-vae-fp16-fix`](https://huggingface.co/madebyollin/sdxl-vae-fp16-fix)
   - [`florence-community/Florence-2-base-ft`](https://huggingface.co/florence-community/Florence-2-base-ft) for automatic captions (falls back to BLIP if your `transformers` is too old)
+  - [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) for sharpening
 
 ## Install from the terminal
 
@@ -50,20 +53,23 @@ python app.py
 A page opens at `http://127.0.0.1:7860`. Everything runs locally on your machine.
 
 1. Drop an image into **Original**.
-2. Choose **Rounds** and **Strength per round**, then press **Start**.
+2. Choose **Rounds** and **Strength**, then press **Start**.
 3. Each finished round appears right away. Use the buttons under **Result** (or the left / right arrow keys) to switch between the original and any round.
 4. Click any image to view it full screen; left / right arrows switch images there too.
-5. **Download result** saves the selected round. **Continue from result** feeds it back in for more rounds.
+5. To sharpen an image, select it under **Result** and press **Sharpen selected**. The sharpened copy is added next to it. Press it again with another **Amount** to redo it, or click its × to delete it.
+6. **Download result** saves the selected image. **Continue from result** feeds it back in for more rounds (always the version before sharpening).
 
 ### Settings
 
 | Setting | Effect |
 |---|---|
-| Rounds | How many rounds to run. Default 5. |
-| Strength per round | How much noise each round adds. Higher changes more per round. Default 0.08. |
+| Rounds | How many rounds to run. Default 3. |
+| Strength | How much noise each round adds. Higher changes more per round. Default 0.05. |
+| Sharpen for | Illustration: crisp lines, for anime and drawings. Photo: softer, for photos and paintings. |
+| Amount | How strong the sharpening is: 1 is full, 0 only enlarges the image. |
 | Seed | The same seed gives the same result. Change it to get a different variation. |
 
-Images are processed with the long side at 1024 px, the resolution SDXL works best at.
+Images are processed with the long side at 1024 px, the resolution SDXL works best at. Sharpening then brings the result back to the original size (up to 4096 px).
 
 ## License
 

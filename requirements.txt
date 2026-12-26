@@ -6,3 +6,4 @@ safetensors
 gradio>=4
 numpy
 pillow
+httpx

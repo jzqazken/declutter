@@ -1,5 +1,5 @@
 // Front-end helpers for app.py: a full-screen image viewer, slider value tooltips,
-// and arrow-key switching of the result picker.
+// arrow-key switching of the result picker, and its delete buttons.
 
 // ---------------------------------------------------------------- viewer
 // Click a large image or a thumbnail to view it full screen.
@@ -12,15 +12,15 @@
 
   const caption = () => {
     if (mode === "pair") return `${caps[idx]}   ${idx + 1} / ${imgs.length}`;   // "Original 1 / 2"
-    const last = (caps[caps.length - 1] || "").match(/\d+$/);                    // "Round 3 / 5"
-    return /\d+$/.test(caps[idx]) && last ? `${caps[idx]} / ${last[0]}` : caps[idx];
+    const rounds = caps.map(c => (c.match(/^Round (\d+)$/) || [])[1]).filter(Boolean);   // "Round 3 / 5"
+    return /^Round \d+$/.test(caps[idx]) ? `${caps[idx]} / ${rounds[rounds.length - 1]}` : caps[idx];
   };
 
   // File name for the viewer's Download button, taken from the image URL.
   const fileName = () => {
     const stem = decodeURIComponent(new URL(imgs[idx], location.href).pathname.split("/").pop())
       .replace(/\.[^.]+$/, "");
-    const named = /(_declutter_\d+x[\d.]+|_original)$/.test(stem);
+    const named = /(_declutter_\d+x[\d.]+|_original)(_(illustration|photo)[\d.]+)?$/.test(stem);
     return (stem || "image") + (caps[idx] === "Original" && !named ? "_original" : "") + ".png";
   };
 
@@ -140,6 +140,39 @@
   document.addEventListener("pointerdown", e => { if (isRange(e.target)) { dragging = true; place(e.target); } }, true);
   document.addEventListener("pointerup", e => { dragging = false; if (!isRange(e.target)) hide(); }, true);
   document.addEventListener("input", e => { if (isRange(e.target)) place(e.target); }, true);
+})();
+
+// ---------------------------------------------------------------- delete buttons
+// Every sharpened image in the picker gets an x that removes it.
+(() => {
+  if (window.__declutterDelete) return;
+  window.__declutterDelete = true;
+
+  const sync = () => {
+    for (const label of document.querySelectorAll("#dc-picker label")) {
+      const input = label.querySelector('input[type="radio"]');
+      const name = input ? input.value : "", x = label.querySelector(".dc-del");
+      if (!name.endsWith(" sharp")) { if (x) x.remove(); continue; }
+      if (x) { if (x.dataset.name !== name) { x.dataset.name = name; x.title = "Delete " + name; } continue; }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "dc-del";
+      b.textContent = "×";
+      b.dataset.name = name;
+      b.title = "Delete " + name;
+      b.addEventListener("click", e => {
+        e.preventDefault(); e.stopPropagation();   // do not select the image
+        window.__dcDelete = b.dataset.name;
+        document.querySelector("#dc-delete").click();
+      });
+      label.appendChild(b);
+    }
+  };
+  const start = () => {
+    new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, characterData: true });
+    sync();
+  };
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 
 // ---------------------------------------------------------------- picker keys
